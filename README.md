@@ -51,12 +51,15 @@ those numbers match. A published release is never replaced: the workflow refuses
 to overwrite an existing tag, because the app has already pinned those bytes.
 
 Provenance comes from the workflow that built the archive
-(`.github/workflows/runtime-bundle.yml` in `mobile-harness-rs`), which attests
-the archive with GitHub artifact attestations before uploading it, and whose run
-carries the verification log and the PRoot smoke log. Check an archive with:
+(`.github/workflows/runtime-bundle.yml` in `mobile-harness-rs`): its run carries
+the verification log and the PRoot smoke log, and the archive is published with
+the SHA-256 that run recorded. GitHub artifact attestations are not available
+here yet, because that workflow runs in a user-owned private repository, which
+GitHub refuses to attest; the step is in place and will start producing
+attestations if that repository becomes public or moves to an organisation. So
+today the check is the checksum plus the run, not a signature:
 
 ```sh
 curl -sLO https://github.com/AHMEDHANI77/mobile-harness-runtime/releases/download/runtime-<version>/pocketdev-core-arm64-ubuntu24-<version>.tar.zst.sha256
 sha256sum -c pocketdev-core-arm64-ubuntu24-<version>.tar.zst.sha256
-gh attestation verify --repo AHMEDHANI77/mobile-harness-rs pocketdev-core-arm64-ubuntu24-<version>.tar.zst
 ```
