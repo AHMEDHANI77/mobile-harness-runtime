@@ -38,7 +38,25 @@ archive, and the markers have to match the app's constants.
 
 ## Releases
 
-One release per bundle version, tagged `runtime-<version>`, with the archive and
-its SHA-256 as assets. The app pins the file name, size and checksum in
+One release per bundle version, tagged `runtime-<version>`, with two assets:
+
+| Asset | What it is |
+| --- | --- |
+| `pocketdev-core-arm64-ubuntu24-<version>.tar.zst` | the archive the app installs |
+| `pocketdev-core-arm64-ubuntu24-<version>.tar.zst.sha256` | its checksum, in `sha256sum -c` format |
+
+The app pins the file name, size and checksum in
 `RuntimeInstaller.CORE_BUNDLE`, so a bundle and an app only work together when
-those numbers match.
+those numbers match. A published release is never replaced: the workflow refuses
+to overwrite an existing tag, because the app has already pinned those bytes.
+
+Provenance comes from the workflow that built the archive
+(`.github/workflows/runtime-bundle.yml` in `mobile-harness-rs`), which attests
+the archive with GitHub artifact attestations before uploading it, and whose run
+carries the verification log and the PRoot smoke log. Check an archive with:
+
+```sh
+curl -sLO https://github.com/AHMEDHANI77/mobile-harness-runtime/releases/download/runtime-<version>/pocketdev-core-arm64-ubuntu24-<version>.tar.zst.sha256
+sha256sum -c pocketdev-core-arm64-ubuntu24-<version>.tar.zst.sha256
+gh attestation verify --repo AHMEDHANI77/mobile-harness-rs pocketdev-core-arm64-ubuntu24-<version>.tar.zst
+```
